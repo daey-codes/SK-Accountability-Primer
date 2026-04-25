@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sandigan ng Kabataan — Interactive Primer on SK Accountability</title>
+<meta name="description" content="An interactive civic-learning platform for Filipino youth on the accountability of Sangguniang Kabataan (SK) officials. Built on the GoodGovPH primer." />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif']
+      },
+      colors: {
+        ink:    { DEFAULT:'#0B1020', soft:'#1A2240', mute:'#3A4570' },
+        sun:    { DEFAULT:'#FFD23F', deep:'#F4B400' },
+        sea:    { DEFAULT:'#2563EB', deep:'#1E3A8A' },
+        coral:  { DEFAULT:'#FF5A5F', deep:'#D7263D' },
+        mint:   { DEFAULT:'#10B981', deep:'#047857' },
+        violet2:{ DEFAULT:'#7C3AED', deep:'#5B21B6' },
+        cream:  '#FFF8E7'
+      },
+      boxShadow: {
+        'pop':'8px 8px 0 0 #0B1020',
+        'popsm':'4px 4px 0 0 #0B1020',
+        'inner-soft':'inset 0 -4px 0 0 rgba(11,16,32,0.08)'
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { scroll-behavior:smooth; }
+  body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:#FFF8E7; color:#0B1020; }
+  .display { font-family:'Space Grotesk','Plus Jakarta Sans',sans-serif; letter-spacing:-0.02em; }
+  .grain {
+    background-image:
+      radial-gradient(rgba(11,16,32,0.06) 1px, transparent 1px),
+      radial-gradient(rgba(11,16,32,0.04) 1px, transparent 1px);
+    background-size: 22px 22px, 11px 11px;
+    background-position: 0 0, 11px 11px;
+  }
+  .stripe { background: repeating-linear-gradient(135deg,#0B1020 0 6px,transparent 6px 14px); }
+  .pop { box-shadow:8px 8px 0 0 #0B1020; transition:transform .15s ease, box-shadow .15s ease; }
+  .pop:hover { transform:translate(-2px,-2px); box-shadow:10px 10px 0 0 #0B1020; }
+  .pop:active { transform:translate(2px,2px); box-shadow:4px 4px 0 0 #0B1020; }
+  .popsm { box-shadow:4px 4px 0 0 #0B1020; transition:transform .15s ease, box-shadow .15s ease; }
+  .popsm:hover { transform:translate(-1px,-1px); box-shadow:6px 6px 0 0 #0B1020; }
+  .ring-ink { box-shadow: 0 0 0 2px #0B1020 inset; }
+  .chip { display:inline-flex; align-items:center; gap:.4rem; padding:.25rem .55rem; border:2px solid #0B1020; border-radius:999px; font-weight:600; font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; background:#FFF; }
+  .nav-link { padding:.5rem .8rem; border-radius:.6rem; font-weight:600; }
+  .nav-link:hover { background:#0B1020; color:#FFD23F; }
+  details > summary { list-style:none; cursor:pointer; }
+  details > summary::-webkit-details-marker { display:none; }
+  .marquee { display:flex; gap:3rem; animation: marquee 30s linear infinite; }
+  @keyframes marquee { from { transform:translateX(0)} to { transform:translateX(-50%)} }
+  .fade-in { animation: fade .35s ease both; }
+  @keyframes fade { from { opacity:0; transform:translateY(8px)} to { opacity:1; transform:none } }
+  .progress-fill { transition: width .5s cubic-bezier(.2,.8,.2,1); }
+  .legal-card[data-open="true"] .legal-body { display:block; }
+  .legal-body { display:none; }
+  .tab-btn[data-active="true"] { background:#0B1020; color:#FFD23F; }
+  .tab-pane { display:none; }
+  .tab-pane[data-active="true"] { display:block; }
+  .pill { padding:.35rem .7rem; border-radius:999px; border:2px solid #0B1020; background:#FFF; font-weight:700; font-size:.78rem; }
+  .modal-backdrop { background: rgba(11,16,32,0.6); backdrop-filter: blur(4px); }
+  .quiz-opt { transition: all .15s ease; }
+  .quiz-opt[data-state="correct"] { background:#10B981; color:#fff; border-color:#0B1020; }
+  .quiz-opt[data-state="wrong"] { background:#FF5A5F; color:#fff; border-color:#0B1020; }
+  .quiz-opt[data-state="dim"] { opacity:.55; }
+  .step-dot { width:14px; height:14px; border-radius:999px; border:2px solid #0B1020; background:#FFF; }
+  .step-dot.done { background:#FFD23F; }
+  .truth { background:linear-gradient(180deg,#ECFDF5,#D1FAE5); }
+  .myth  { background:linear-gradient(180deg,#FEF2F2,#FEE2E2); }
+  .scroll-snap { scroll-snap-type:x mandatory; }
+  .scroll-snap > * { scroll-snap-align:start; }
+  .underline-wavy { text-decoration: underline wavy #FFD23F; text-underline-offset:6px; text-decoration-thickness:3px; }
+  .glow { box-shadow: 0 0 0 6px rgba(255,210,63,0.35); }
+  .ribbon { clip-path: polygon(0 0,100% 0,100% 100%,8px 100%,0 calc(100% - 8px)); }
+  .checklist input { width:18px; height:18px; accent-color:#0B1020; }
+  .answer-reveal { animation: reveal .4s ease both; }
+  @keyframes reveal { from { opacity:0; max-height:0; } to { opacity:1; max-height:600px; } }
+  @media (max-width: 640px) {
+    .pop { box-shadow:6px 6px 0 0 #0B1020; }
+  }
+</style>
+</head>
+<body class="grain">
+
+<!-- ======================== TOP BAR ======================== -->
+<header class="sticky top-0 z-40 bg-cream border-b-4 border-ink">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
+    <a href="#top" class="flex items-center gap-3 group">
+      <div class="w-10 h-10 rounded-xl bg-ink text-sun grid place-items-center display font-bold text-lg ring-ink relative">
+        SK
+        <span class="absolute -top-1 -right-1 w-3 h-3 bg-sun border-2 border-ink rounded-full"></span>
+      </div>
+      <div class="leading-tight">
+        <div class="display font-bold text-ink text-lg">Sandigan ng Kabataan</div>
+        <div class="text-xs text-ink-mute font-semibold">Interactive Accountability Primer</div>
+      </div>
+    </a>
+    <nav class="hidden lg:flex items-center gap-1 ml-6 text-sm">
+      <a class="nav-link" href="#learn">Learn</a>
+      <a class="nav-link" href="#laws">Laws</a>
+      <a class="nav-link" href="#stakeholders">Who's Who</a>
+      <a class="nav-link" href="#pathfinder">File a Complaint</a>
+      <a class="nav-link" href="#grounds">Grounds</a>
+      <a class="nav-link" href="#timeline">Timeline</a>
+      <a class="nav-link" href="#champions">Champions</a>
+      <a class="nav-link" href="#quiz">Quiz</a>
+      <a class="nav-link" href="#templates">Templates</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-3">
+      <div class="hidden md:block text-right">
+        <div class="text-[10px] uppercase tracking-widest font-bold text-ink-mute">Your Progress</div>
+        <div class="w-44 h-3 border-2 border-ink rounded-full bg-white overflow-hidden">
+          <div id="progressFill" class="progress-fill h-full bg-sun" style="width:0%"></div>
+        </div>
+      </div>
+      <button id="resetProgress" class="hidden md:inline-flex chip bg-white" title="Reset progress">Reset</button>
+      <button id="menuBtn" class="lg:hidden pill bg-sun">Menu</button>
+    </div>
+  </div>
+  <div id="mobileNav" class="hidden lg:hidden border-t-2 border-ink bg-white">
+    <div class="grid grid-cols-2 gap-1 p-3 text-sm">
+      <a class="nav-link" href="#learn">Learn</a>
+      <a class="nav-link" href="#laws">Laws</a>
+      <a class="nav-link" href="#stakeholders">Who's Who</a>
+      <a class="nav-link" href="#pathfinder">File a Complaint</a>
+      <a class="nav-link" href="#grounds">Grounds</a>
+      <a class="nav-link" href="#timeline">Timeline</a>
+      <a class="nav-link" href="#champions">Champions</a>
+      <a class="nav-link" href="#quiz">Quiz</a>
+      <a class="nav-link" href="#templates">Templates</a>
+    </div>
+  </div>
+</header>
+
+<a id="top"></a>
+
+<!-- ======================== HERO ======================== -->
+<section class="relative overflow-hidden border-b-4 border-ink">
+  <div class="absolute inset-0 -z-10">
+    <div class="absolute -top-32 -right-24 w-[520px] h-[520px] rounded-full bg-sun/60 blur-2xl"></div>
+    <div class="absolute -bottom-40 -left-24 w-[460px] h-[460px] rounded-full bg-violet2/40 blur-2xl"></div>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 pt-12 pb-20 grid lg:grid-cols-12 gap-10 items-center">
+    <div class="lg:col-span-7">
+      <div class="flex flex-wrap gap-2 mb-5">
+        <span class="chip bg-sun">Civic-tech for the youth</span>
+        <span class="chip bg-white">Built on GoodGovPH primer</span>
+        <span class="chip bg-white">Free & open</span>
+      </div>
+      <h1 class="display text-5xl sm:text-6xl lg:text-7xl font-extrabold leading-[0.95] text-ink">
+        Public office is a <span class="underline-wavy">public trust.</span><br/>
+        And the youth?<br/>
+        <span class="bg-ink text-sun px-3 py-1 inline-block -rotate-1 mt-3">We hold the line.</span>
+      </h1>
+      <p class="mt-6 text-lg text-ink/80 max-w-2xl">
+        An interactive guide to <strong>pananagutan</strong> in youth governance. Learn what your SK officials owe you, how to spot wrongdoing, and exactly where, when, and how to hold them accountable — step by step.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#learn" class="pop bg-ink text-sun px-6 py-4 rounded-2xl font-bold text-lg ring-ink">Start the journey →</a>
+        <a href="#pathfinder" class="popsm bg-white text-ink px-5 py-4 rounded-2xl font-bold ring-ink">File a complaint</a>
+        <a href="#templates" class="popsm bg-sun text-ink px-5 py-4 rounded-2xl font-bold ring-ink">Get templates</a>
+      </div>
+      <div class="mt-8 flex items-center gap-5 text-sm text-ink/70">
+        <div class="flex -space-x-2">
+          <div class="w-8 h-8 rounded-full bg-coral border-2 border-ink"></div>
+          <div class="w-8 h-8 rounded-full bg-mint border-2 border-ink"></div>
+          <div class="w-8 h-8 rounded-full bg-violet2 border-2 border-ink"></div>
+          <div class="w-8 h-8 rounded-full bg-sun border-2 border-ink grid place-items-center text-[10px] font-bold text-ink">+</div>
+        </div>
+        <span>Made with the KK, SK officials, LYDC & LYDO in mind.</span>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5">
+      <div class="relative">
+        <div class="absolute -inset-3 bg-ink rounded-3xl rotate-2"></div>
+        <div class="relative bg-white border-4 border-ink rounded-3xl p-6 -rotate-1">
+          <div class="flex items-center justify-between mb-3">
+            <span class="chip bg-sun">QUICK START</span>
+            <span class="text-xs font-bold text-ink-mute">~2 min</span>
+          </div>
+          <h3 class="display text-2xl font-bold mb-3">Can this SK official be held accountable?</h3>
+          <p class="text-sm text-ink/70 mb-5">Answer 3 quick questions and we'll point you to the right disciplinary authority.</p>
+          <a href="#pathfinder" class="block text-center pop bg-coral text-white py-3 rounded-2xl font-bold ring-ink">Open the path finder</a>
+          <div class="mt-5 grid grid-cols-3 gap-3 text-center text-xs font-bold">
+            <div class="border-2 border-ink rounded-xl p-3 bg-cream">
+              <div class="display text-2xl">10%</div><div class="text-ink-mute">of barangay funds for youth</div>
+            </div>
+            <div class="border-2 border-ink rounded-xl p-3 bg-cream">
+              <div class="display text-2xl">15–30</div><div class="text-ink-mute">years old can vote in KK</div>
+            </div>
+            <div class="border-2 border-ink rounded-xl p-3 bg-cream">
+              <div class="display text-2xl">8</div><div class="text-ink-mute">grounds for removal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- marquee -->
+  <div class="border-y-4 border-ink bg-ink text-sun overflow-hidden">
+    <div class="marquee whitespace-nowrap py-3 display font-bold uppercase text-sm">
+      <span>★ Pananagutan = the obligation to answer</span>
+      <span>★ Public office is borrowed authority</span>
+      <span>★ Substantial evidence is the standard</span>
+      <span>★ File. Follow up. Follow through.</span>
+      <span>★ Pananagutan = the obligation to answer</span>
+      <span>★ Public office is borrowed authority</span>
+      <span>★ Substantial evidence is the standard</span>
+      <span>★ File. Follow up. Follow through.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== I. LEARN ======================== -->
+<section id="learn" class="py-20 border-b-4 border-ink">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex items-end justify-between flex-wrap gap-4 mb-10">
+      <div>
+        <div class="chip bg-sun mb-3">Module 01 · Foundations</div>
+        <h2 class="display text-4xl sm:text-5xl font-extrabold">First, the <span class="bg-sun px-2">why</span>.</h2>
+        <p class="mt-3 max-w-2xl text-ink/75">Tap each card to open the actual primer text. Mark "Got it" when you're ready to move on.</p>
+      </div>
+      <span class="chip bg-white">Section status: <span id="learnStatus" class="ml-1">0 / 4</span></span>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6" id="learnGrid"></div>
+
+    <div class="mt-10 flex flex-wrap items-center gap-3">
+      <a href="#laws" class="pop bg-ink text-sun px-5 py-3 rounded-2xl font-bold ring-ink">Next: Legal framework →</a>
+      <button class="popsm bg-white px-4 py-3 rounded-2xl font-bold ring-ink action-now" data-action="learn">What can I do now?</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== II. LAWS ======================== -->
+<section id="laws" class="py-20 border-b-4 border-ink bg-white">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex items-end justify-between flex-wrap gap-4 mb-10">
+      <div>
+        <div class="chip bg-sun mb-3">Module 02 · Legal framework</div>
+        <h2 class="display text-4xl sm:text-5xl font-extrabold">The laws that <span class="bg-sun px-2">back you up</span>.</h2>
+        <p class="mt-3 max-w-2xl text-ink/75">Click any law to expand: what it is, why it matters, and how youth can use it.</p>
+      </div>
+      <span class="chip bg-cream">Section status: <span id="lawsStatus" class="ml-1">0 / 7</span></span>
+    </div>
+    <div class="grid md:grid-cols-2 gap-5" id="lawsGrid"></div>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="#stakeholders" class="pop bg-ink text-sun px-5 py-3 rounded-2xl font-bold ring-ink">Next: Who's who →</a>
+      <button class="popsm bg-sun px-4 py-3 rounded-2xl font-bold ring-ink action-now" data-action="laws">What can I do now?</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== III. STAKEHOLDERS ======================== -->
+<section id="stakeholders" class="py-20 border-b-4 border-ink">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-8">
+      <div class="chip bg-sun mb-3">Module 03 · Stakeholder map</div>
+      <h2 class="display text-4xl sm:text-5xl font-extrabold">Who can be held liable, <span class="bg-sun px-2">who files</span>, who decides.</h2>
+      <p class="mt-3 max-w-3xl text-ink/75">Three roles in every accountability case. Switch tabs to see the actors and their powers.</p>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-6" id="stakeTabs"></div>
+    <div id="stakePanes" class="grid md:grid-cols-3 gap-5"></div>
+
+    <div class="mt-10 p-5 bg-cream border-4 border-ink rounded-2xl">
+      <div class="display font-bold text-lg mb-1">★ Concurrent Ombudsman jurisdiction</div>
+      <p class="text-ink/80">Even when the Local Sanggunian or Office of the President can act, the Office of the Ombudsman <em>also</em> has jurisdiction over all elective and appointive officials — including SK officials. Once the Ombudsman takes a case, that exercise of jurisdiction <strong>excludes</strong> all other disciplinary authorities (<em>Ombudsman v. Galicia</em>, G.R. No. 167711).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== IV. PATH FINDER ======================== -->
+<section id="pathfinder" class="py-20 border-b-4 border-ink bg-ink text-white">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-10">
+      <div class="chip bg-sun text-ink mb-3">Module 04 · Decision tree</div>
+      <h2 class="display text-4xl sm:text-5xl font-extrabold text-sun">Where do I file?</h2>
+      <p class="mt-3 max-w-2xl text-white/80">Answer one question at a time. We'll route you to the correct disciplinary authority based on the SK Reform Act and DILG–COMELEC–NYC JMC No. 01-17.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7">
+        <div class="bg-white text-ink border-4 border-sun rounded-3xl p-6 sm:p-8 pop">
+          <div class="flex items-center gap-2 mb-5">
+            <div id="pfDots" class="flex gap-1"></div>
+            <span id="pfStepLabel" class="ml-2 text-xs font-bold text-ink-mute uppercase tracking-widest"></span>
+          </div>
+          <div id="pfQuestion" class="display text-2xl sm:text-3xl font-bold leading-tight mb-5"></div>
+          <div id="pfChoices" class="grid sm:grid-cols-2 gap-3"></div>
+          <div id="pfResult" class="hidden mt-5"></div>
+          <div class="mt-6 flex justify-between">
+            <button id="pfBack" class="popsm bg-white px-4 py-2 rounded-xl font-bold ring-ink">← Back</button>
+            <button id="pfReset" class="popsm bg-sun px-4 py-2 rounded-xl font-bold ring-ink">Restart</button>
+          </div>
+        </div>
+      </div>
+      <aside class="lg:col-span-5 space-y-4">
+        <div class="bg-sun text-ink border-4 border-sun rounded-3xl p-6">
+          <div class="display font-bold text-xl mb-2">Cheat sheet</div>
+          <ul class="space-y-2 text-sm">
+            <li class="flex gap-2"><span class="pill bg-white">SK Chair / Member</span> → Sangguniang Bayan / Panlungsod</li>
+            <li class="flex gap-2"><span class="pill bg-white">SK Sec / Treasurer</span> → File w/ SK Council, decided by KK Assembly</li>
+            <li class="flex gap-2"><span class="pill bg-white">SK Pambayang Pres.</span> → Sangguniang Panlalawigan</li>
+            <li class="flex gap-2"><span class="pill bg-white">SK Panlungsod / Panlalawigan Pres.</span> → Office of the President</li>
+            <li class="flex gap-2"><span class="pill bg-white">Other Pederasyon Officers</span> → Concerned Sanggunian</li>
+            <li class="flex gap-2"><span class="pill bg-white">Any of the above</span> → Ombudsman (concurrent)</li>
+          </ul>
+        </div>
+        <div class="bg-coral text-white border-4 border-sun rounded-3xl p-6">
+          <div class="display font-bold text-xl mb-2">Reminder</div>
+          <p class="text-sm">For complaints against an <strong>SK Pederasyon Officer or President</strong>, only a <strong>fellow officer</strong> of the concerned Pederasyon may file (DILG–COMELEC–NYC JMC No. 01-17, §31).</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== V. PROCESS STEPS ======================== -->
+<section id="process" class="py-20 border-b-4 border-ink">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-10">
+      <div class="chip bg-sun mb-3">Module 05 · Step-by-step</div>
+      <h2 class="display text-4xl sm:text-5xl font-extrabold">How to file an <span class="bg-sun px-2">administrative complaint</span>.</h2>
+      <p class="mt-3 max-w-3xl text-ink/75">Click each step. Tick "Done" as you go — your progress saves locally to your device.</p>
+    </div>
+    <ol id="stepList" class="space-y-4"></ol>
+
+    <div class="mt-12">
+      <h3 class="display text-2xl font-bold">Filing through DILG (Citizen's Charter)</h3>
+      <p class="text-ink/75 mt-2 mb-5 max-w-3xl">DILG may also respond to complaints against Barangay and SK officials. Open to the public, NGAs, NGOs, CSOs, LGUs, and Liga ng mga Barangay.</p>
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4" id="dilgSteps"></div>
+      <div class="mt-5 p-4 bg-sun border-4 border-ink rounded-2xl flex flex-wrap items-center gap-3 justify-between">
+        <div class="font-bold">Send your letter request to DILG:</div>
+        <code class="px-3 py-1.5 bg-ink text-sun rounded-lg font-bold">nboo.dilgco2020@gmail.com</code>
+        <span class="chip bg-white">Processing time: 1 working day + 2 hours</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== VI. GROUNDS ======================== -->
+<section id="grounds" class="py-20 border-b-4 border-ink bg-white">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex items-end justify-between flex-wrap gap-4 mb-8">
+      <div>
+        <div class="chip bg-sun mb-3">Module 06 · Grounds</div>
+        <h2 class="display text-4xl sm:text-5xl font-extrabold">Grounds for <span class="bg-sun px-2">suspension or removal</span>.</h2>
+        <p class="mt-3 max-w-3xl text-ink/75">Tap any card to see what it means, why it matters, and what evidence to gather.</p>
+      </div>
+      <div class="flex gap-2">
+        <button class="pill ground-filter" data-filter="all" data-active="true">All</button>
+        <button class="pill ground-filter" data-filter="any">Any SK Official</button>
+        <button class="pill ground-filter" data-filter="ped">Pederasyon</button>
+        <button class="pill ground-filter" data-filter="pres">Pederasyon Pres.</button>
+      </div>
+    </div>
+    <div id="groundsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </div>
+</section>
+
+<!-- ======================== VII. TIMELINE ======================== -->
+<section id="timeline" class="py-20 border-b-4 border-ink">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-8">
+      <div class="chip bg-sun mb-3">Module 07 · Timeline</div>
+      <h2 class="display text-4xl sm:text-5xl font-extrabold">From filing to <span class="bg-sun px-2">decision</span>.</h2>
+      <p class="mt-3 max-w-3xl text-ink/75">Hover or tap a milestone for the legal basis.</p>
+    </div>
+
+    <!-- Horizontal scroll timeline -->
+    <div class="relative overflow-x-auto pb-4 scroll-snap">
+      <div class="absolute left-0 right-0 top-1/2 h-1 bg-ink"></div>
+      <div class="relative flex gap-6 min-w-max px-2 py-12" id="timelineRail"></div>
+    </div>
+
+    <div class="mt-6 p-5 bg-coral text-white border-4 border-ink rounded-2xl">
+      <div class="display font-bold text-lg mb-1">★ Election period restriction</div>
+      <p>No investigation may be held within <strong>90 days immediately prior</strong> to any local election, and no preventive suspension may be imposed within that period. Any preventive suspension imposed earlier is automatically lifted at the start of that period (LGC, §62(c)).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== VIII. PENALTIES ======================== -->
+<section id="penalties" class="py-20 border-b-4 border-ink bg-violet2 text-white">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-10">
+      <div class="chip bg-sun text-ink mb-3">Module 08 · Penalties</div>
+      <h2 class="display text-4xl sm:text-5xl font-extrabold">What happens if they're <span class="bg-sun text-ink px-2">found liable</span>?</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="bg-white text-ink border-4 border-ink rounded-3xl p-6 pop">
+        <div class="chip bg-sun mb-3">SK Reform Act</div>
+        <div class="display text-3xl font-extrabold mb-2">Suspension</div>
+        <p class="text-ink/80">Up to <strong>6 months</strong>, after due process, by majority vote of the Sangguniang Bayan / Panlungsod with jurisdiction over the SK official's barangay.</p>
+      </div>
+      <div class="bg-white text-ink border-4 border-ink rounded-3xl p-6 pop">
+        <div class="chip bg-sun mb-3">SK Reform Act</div>
+        <div class="display text-3xl font-extrabold mb-2">Removal</div>
+        <p class="text-ink/80">Removal from office by majority vote. The disciplinary authority is the Sangguniang Bayan or Sangguniang Panlungsod.</p>
+      </div>
+      <div class="bg-white text-ink border-4 border-ink rounded-3xl p-6 pop">
+        <div class="chip bg-sun mb-3">JMC 01-17</div>
+        <div class="display text-3xl font-extrabold mb-2">Pederasyon</div>
+        <p class="text-ink/80">SK Pederasyon officers may also be <strong>suspended up to 6 months</strong> or <strong>removed</strong> from the concerned Pederasyon office.</p>
+      </div>
+      <div class="md:col-span-3 bg-sun text-ink border-4 border-ink rounded-3xl p-6 pop">
+        <div class="chip bg-white mb-3">LGC, §66(b)</div>
+        <div class="display text-2xl font-extrabold mb-1">Removal bars future candidacy</div>
+        <p>Removal from office as a result of an administrative investigation is a <strong>bar to candidacy</strong> for any elective position. Suspension does not bar candidacy as long as qualifications are met.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== IX. CHAMPIONS ======================== -->
+<section id="champions" class="py-20 border-b-4 border-ink bg-cream">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-8">
+      <div class="chip bg-sun mb-3">Module 09 · Action</div>
+      <h2 class="display text-4xl sm:text-5xl font-extrabold">You as an <span class="bg-sun px-2">accountability champion</span>.</h2>
+      <p class="mt-3 max-w-3xl text-ink/75">Pick your role — see exactly how you can promote pananagutan in youth governance.</p>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-6" id="champTabs"></div>
+    <div id="champPanes"></div>
+  </div>
+</section>
+
+<!-- ======================== QUIZ ======================== -->
+<section id="quiz" class="py-20 border-b-4 border-ink">
+  <div class="max-w-5xl mx-auto px-4">
+    <div class="mb-10 text-center">
+      <div class="chip bg-sun mb-3">Module 10 · Quiz</div>
+      <h2 class="display text-4xl sm:text-5xl font-extrabold">Are you a <span class="bg-sun px-2">pananagutan pro</span>?</h2>
+      <p class="mt-3 text-ink/75">10 questions. Built straight from the primer.</p>
+    </div>
+    <div id="quizCard" class="bg-white border-4 border-ink rounded-3xl p-6 sm:p-8 pop"></div>
+  </div>
+</section>
+
+<!-- ======================== MYTH VS FACT ======================== -->
+<section id="mythfact" class="py-20 border-b-4 border-ink bg-white">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-10">
+      <div class="chip bg-sun mb-3">Bonus · Myth vs Fact</div>
+      <h2 class="display text-4xl sm:text-5xl font-extrabold">Don't <span class="bg-sun px-2">get fooled</span>.</h2>
+    </div>
+    <div class="grid md:grid-cols-2 gap-5" id="mythGrid"></div>
+  </div>
+</section>
+
+<!-- ======================== CHECKLIST ======================== -->
+<section id="checklist" class="py-20 border-b-4 border-ink bg-mint text-white">
+  <div class="max-w-5xl mx-auto px-4">
+    <div class="mb-8">
+      <div class="chip bg-sun text-ink mb-3">Bonus · Barangay accountability checklist</div>
+      <h2 class="display text-4xl sm:text-5xl font-extrabold">Audit your <span class="bg-sun text-ink px-2">SK</span>.</h2>
+      <p class="mt-3 max-w-2xl text-white/85">Use this 10-point checklist after a KK assembly or SK meeting. The more you can tick, the healthier your SK's accountability culture.</p>
+    </div>
+    <div id="checklistList" class="bg-white text-ink border-4 border-ink rounded-3xl p-6 pop checklist"></div>
+    <div class="mt-4 text-sm text-white/85" id="checklistScore"></div>
+  </div>
+</section>
+
+<!-- ======================== TEMPLATES ======================== -->
+<section id="templates" class="py-20 border-b-4 border-ink">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-10">
+      <div class="chip bg-sun mb-3">Tools · Downloadables</div>
+      <h2 class="display text-4xl sm:text-5xl font-extrabold">Plug-and-play <span class="bg-sun px-2">templates</span>.</h2>
+      <p class="mt-3 max-w-3xl text-ink/75">Edit the highlighted bracketed fields with your own facts before filing. Both templates are based on Annex A and Annex B of the GoodGovPH primer.</p>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="bg-white border-4 border-ink rounded-3xl p-6 pop">
+        <div class="flex items-center justify-between mb-3">
+          <span class="chip bg-sun">Annex A</span>
+          <button class="popsm bg-ink text-sun px-3 py-1.5 rounded-lg font-bold text-sm" data-download="letter">Download .txt</button>
+        </div>
+        <h3 class="display text-2xl font-bold mb-2">Sample Letter Request</h3>
+        <p class="text-ink/70 text-sm mb-4">A formal cover letter to the Sangguniang Bayan / Panlungsod requesting action on an administrative complaint.</p>
+        <details class="bg-cream border-2 border-ink rounded-xl p-4">
+          <summary class="font-bold">Preview</summary>
+          <pre id="letterPreview" class="mt-3 text-xs whitespace-pre-wrap font-sans text-ink/85"></pre>
+        </details>
+      </div>
+      <div class="bg-white border-4 border-ink rounded-3xl p-6 pop">
+        <div class="flex items-center justify-between mb-3">
+          <span class="chip bg-sun">Annex B</span>
+          <button class="popsm bg-ink text-sun px-3 py-1.5 rounded-lg font-bold text-sm" data-download="verified">Download .txt</button>
+        </div>
+        <h3 class="display text-2xl font-bold mb-2">Sample Verified Complaint</h3>
+        <p class="text-ink/70 text-sm mb-4">Complaint-Affidavit format with parties, jurisdiction, factual antecedents, cause of action, prayer, and verification & non-forum-shopping certification.</p>
+        <details class="bg-cream border-2 border-ink rounded-xl p-4">
+          <summary class="font-bold">Preview</summary>
+          <pre id="verifiedPreview" class="mt-3 text-xs whitespace-pre-wrap font-sans text-ink/85"></pre>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== FAQ ======================== -->
+<section id="faq" class="py-20 border-b-4 border-ink bg-white">
+  <div class="max-w-5xl mx-auto px-4">
+    <div class="mb-10">
+      <div class="chip bg-sun mb-3">FAQ</div>
+      <h2 class="display text-4xl sm:text-5xl font-extrabold">Quick answers.</h2>
+    </div>
+    <div id="faqList" class="space-y-3"></div>
+  </div>
+</section>
+
+<!-- ======================== FOOTER / ACT NOW ======================== -->
+<section class="py-20 bg-ink text-white border-b-4 border-ink">
+  <div class="max-w-7xl mx-auto px-4 grid lg:grid-cols-12 gap-10 items-center">
+    <div class="lg:col-span-7">
+      <div class="chip bg-sun text-ink mb-4">You completed the primer</div>
+      <h2 class="display text-4xl sm:text-6xl font-extrabold leading-tight">Now go be the receipts. <span class="bg-sun text-ink px-3">Walk the talk.</span></h2>
+      <p class="mt-5 text-white/80 max-w-2xl">Share this with your KK. Bring it to your next assembly. Ask questions. File when you must. The youth aren't future leaders — we're current stakeholders.</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <button id="shareBtn" class="pop bg-sun text-ink px-5 py-3 rounded-2xl font-bold ring-ink">Copy share link</button>
+        <a href="#top" class="popsm bg-white text-ink px-5 py-3 rounded-2xl font-bold ring-ink">Back to top</a>
+      </div>
+    </div>
+    <div class="lg:col-span-5">
+      <div class="border-4 border-sun rounded-3xl p-6 bg-ink-soft">
+        <div class="chip bg-sun text-ink mb-3">Source of truth</div>
+        <p class="text-white/85 text-sm leading-relaxed">
+          This site is built on <strong>Sandigan ng Kabataan: A Primer on the Accountability of SK Officials</strong> by GoodGovPH, Inc. (© 2026). Contributing author: <strong>Atty. Dexter Arvin E. Yang</strong>. Edited by Bryan Ezra C. Gonzales, MPA. Layout by Trisha Moran & Samantha Faith Danao.
+        </p>
+        <p class="text-white/70 text-xs mt-3">Educational use only. Not legal advice — for specific concerns, consult a lawyer or the DILG.</p>
+        <div class="mt-4 grid grid-cols-2 gap-2 text-sm">
+          <a class="pill bg-white text-ink text-center" href="https://www.goodgov.ph" target="_blank" rel="noopener">goodgov.ph</a>
+          <a class="pill bg-white text-ink text-center" href="mailto:connect@goodgov.ph">connect@goodgov.ph</a>
+          <a class="pill bg-white text-ink text-center" href="https://www.facebook.com/GoodGovPH" target="_blank" rel="noopener">Facebook</a>
+          <a class="pill bg-white text-ink text-center" href="https://www.instagram.com/goodgovph" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="py-8 bg-cream text-center text-xs text-ink-mute">
+  <p>Built as an interactive companion to the GoodGovPH primer. Open source spirit · MVP · v0.1</p>
+</footer>
+
+<!-- ======================== MODAL ======================== -->
+<div id="modal" class="hidden fixed inset-0 z-50 modal-backdrop p-4 grid place-items-center">
+  <div class="bg-white border-4 border-ink rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto pop fade-in">
+    <div class="sticky top-0 bg-white border-b-4 border-ink p-4 flex items-center justify-between">
+      <div id="modalChip" class="chip bg-sun"></div>
+      <button id="modalClose" class="popsm bg-ink text-sun px-3 py-1.5 rounded-lg font-bold">Close ✕</button>
+    </div>
+    <div class="p-6">
+      <h3 id="modalTitle" class="display text-2xl sm:text-3xl font-extrabold mb-3"></h3>
+      <div id="modalBody" class="prose prose-ink max-w-none text-ink/85"></div>
+      <div id="modalCite" class="mt-5 text-xs text-ink-mute"></div>
+      <div id="modalActions" class="mt-6 flex flex-wrap gap-2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== TOAST ======================== -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 hidden z-50 bg-ink text-sun px-4 py-3 rounded-xl font-bold border-2 border-sun shadow-pop"></div>
+
+<script>
+/* =============================================================
+   DATA — extracted directly from the GoodGovPH primer
+============================================================= */
+const DATA = {
+  learn: [
+    { id:"accountability", chip:"Concept", title:"Accountability",
+      teaser:"Why public officials answer to us.",
+      points:[
+        "Accountability is the principle that individuals must be answerable for the consequences of their actions.",
+        "In governance, the activities of civil servants and public agencies must follow the will of the people to whom they are ultimately responsible.",
+        "Public accountability: rules, regulations, and mechanisms that allow citizens to demand that government actors justify their actions, act on criticism, and accept responsibility for failure.",
+        "Social accountability: ordinary citizens and civil society organizations directly or indirectly participate in exacting accountability.",
+        "In the anti-corruption context, accountability also covers the legal recovery of state resources stolen through corruption."
+      ],
+      cite:"Primer §1; Carino (1983); OGP National Handbook (2022); Malena, Forster & Singh (2004); Transparency International (2009)."
+    },
+    { id:"pananagutan", chip:"Filipino value", title:"Pananagutan",
+      teaser:"Accountability — but with a Filipino soul.",
+      points:[
+        "Pananagutan comes from the word sagot — \"answer\". It is the obligation to respond to questions regarding one's conduct.",
+        "It is broader than accountability — it can mean obligation, liability, or responsibility depending on context.",
+        "Philippine governance operates on borrowed authority: power belongs to the people and is only temporarily granted to elected officials.",
+        "Public officials are custodians of entrusted power. They are mananagot — answerable — to the people.",
+        "Public officials must prioritize the common welfare over personal interest."
+      ],
+      cite:"Primer §2; Isaac (2021), Accountability Research Center."
+    },
+    { id:"trust", chip:"Constitution", title:"Public office is a public trust",
+      teaser:"Article XI, Section 1 — your starter kit.",
+      points:[
+        "SK officials, whether elected or appointed, are public officers.",
+        "Public officers must, at all times, be accountable to the people.",
+        "They must serve with utmost responsibility, integrity, loyalty, and efficiency.",
+        "They must act with patriotism and justice, and lead modest lives.",
+        "All public officers (other than impeachable ones) may be removed from office as provided by law — for SK officials, primarily by the SK Reform Act."
+      ],
+      cite:"Primer §3 & §4; 1987 Constitution, Article XI, Sections 1, 2, 17, 18; SK Reform Act, §18."
+    },
+    { id:"funds", chip:"Money", title:"Where SK funds come from",
+      teaser:"10% of every barangay's general fund. That's a lot.",
+      points:[
+        "Ten percent (10%) of each barangay's general fund is set aside annually for the SK.",
+        "These funds must be disbursed solely for youth development and empowerment.",
+        "Depending on barangay income, this can mean thousands to millions of pesos entrusted to SK officials.",
+        "SK officials, including the SK Treasurer and Secretary, receive a monthly honorarium chargeable against SK funds.",
+        "SK is an entry point into local governance — fostering accountability here builds the same culture at every level."
+      ],
+      cite:"Primer §3.2–3.5; SK Reform Act, §16(6) and §20."
+    }
+  ],
+
+  laws: [
+    { id:"const", chip:"Foundation", title:"1987 Constitution, Article XI",
+      what:"The constitutional anchor of public accountability — declares that public office is a public trust.",
+      why:"Establishes the basic duties of all public officers, including SK officials.",
+      youth:"Cite Article XI when invoking the duty of SK officials to be answerable, transparent, and to lead modest lives."
+    },
+    { id:"ra10742", chip:"Primary law", title:"RA 10742 — SK Reform Act (as amended by RA 11698)",
+      what:"The primary law governing the powers, functions, and conduct of SK officials. Its IRR provides operational details.",
+      why:"Section 18 lays down the grounds for suspension and removal of SK officials. Section 21 covers SK Pederasyon.",
+      youth:"Read Section 18 before filing — the grounds you allege must come from this list (or from the JMC for Pederasyon officers)."
+    },
+    { id:"ra3019", chip:"Anti-graft", title:"RA 3019 — Anti-Graft and Corrupt Practices Act",
+      what:"Defines and punishes corrupt practices of public officers.",
+      why:"Conviction for graft is a ground for removal under §18 of the SK Reform Act.",
+      youth:"If you suspect a corrupt act, gather documentary evidence and consider a parallel filing with the Ombudsman."
+    },
+    { id:"ra6713", chip:"Conduct", title:"RA 6713 — Code of Conduct & Ethical Standards",
+      what:"Describes how public officers must behave in the exercise of their duties.",
+      why:"Sets norms — public interest above personal interest, professionalism, justness, and political neutrality.",
+      youth:"Use it as a benchmark to check whether SK officials' conduct meets the standard expected of public servants."
+    },
+    { id:"ra12009", chip:"Procurement", title:"RA 12009 — New Government Procurement Act",
+      what:"Governs all matters involving public procurement.",
+      why:"SK funds used for goods, services, or projects must follow this law. Procurement irregularities are red flags.",
+      youth:"Ask to see Bid Documents, Notices of Award, and Contracts. Cross-check against published budgets."
+    },
+    { id:"ra6770", chip:"Watchdog", title:"RA 6770 — Ombudsman Act",
+      what:"Defines the powers and concurrent jurisdiction of the Office of the Ombudsman.",
+      why:"The Ombudsman may investigate any act of any public officer that appears illegal, unjust, improper, or inefficient — including SK officials.",
+      youth:"Filing with the Ombudsman excludes other disciplinary authorities once the Ombudsman takes cognizance (Ombudsman v. Galicia)."
+    },
+    { id:"jmc", chip:"Implementing rules", title:"DILG–COMELEC–NYC JMC No. 01-17",
+      what:"Joint Memorandum Circular on the conduct of SK Pederasyon elections, terms of office, and rules on suspension and removal of all SK Pederasyon Officers.",
+      why:"Sections 31–38 cover disciplinary actions on SK Pederasyon officers — including specific grounds and the appeal process.",
+      youth:"For Pederasyon-level complaints, this JMC — together with the SK Reform Act — is your primary playbook."
+    }
+  ],
+
+  stake: {
+    liable: {
+      chip:"Who may be held liable?",
+      desc:"Any of these SK officials may be held administratively liable. Applicable grounds vary depending on the position.",
+      items:[
+        { name:"SK Chairperson", role:"Elected head of the barangay SK; ex-officio member of the Sangguniang Barangay." },
+        { name:"SK Members", role:"Seven elected members of the barangay SK." },
+        { name:"SK Secretary", role:"Appointed by the SK Chair with concurrence of majority of SK members." },
+        { name:"SK Treasurer", role:"Appointed by the SK Chair with concurrence of majority of SK members; handles SK funds." },
+        { name:"SK Pederasyon President", role:"Elected head of an SK Pederasyon (Pambayan, Panlungsod, Panlalawigan)." },
+        { name:"SK Pederasyon Officers", role:"Other officers of the SK Pederasyon at all levels." }
+      ]
+    },
+    file: {
+      chip:"Who may file?",
+      desc:"Eligibility to file an administrative complaint depends on whom you're complaining against.",
+      items:[
+        { name:"Any private individual", role:"Citizens — including KK members — may initiate a complaint." },
+        { name:"Any government officer or employee", role:"Public servants who become aware of irregularities." },
+        { name:"Office of the President / authorized agency (motu proprio)", role:"May initiate on its own to ensure LGUs act within their powers." },
+        { name:"Office of the Ombudsman (motu proprio)", role:"May investigate and prosecute on its own when an act appears illegal, unjust, improper, or inefficient. (Ombudsman Act §15(1))" },
+        { name:"For SK Pederasyon Officers/President", role:"Only a fellow officer of the concerned SK Pederasyon may file. (JMC 01-17, §31)" }
+      ]
+    },
+    auth: {
+      chip:"Who has disciplinary authority?",
+      desc:"The right authority depends on the position — get this wrong and your case can be dismissed for being misfiled.",
+      items:[
+        { name:"Sangguniang Bayan / Panlungsod", role:"Suspends or removes SK Chairs and Members by majority vote (SK Reform Act §18)." },
+        { name:"Katipunan ng Kabataan (KK) Assembly", role:"Decides on suspension/removal of SK Secretary or Treasurer by majority vote (SK Reform Act §11)." },
+        { name:"Office of the President", role:"Disciplinary authority over SK Pederasyon Presidents at the Provincial (Panlalawigan) and City (Panlungsod) levels (JMC 01-17, §31)." },
+        { name:"Sangguniang Panlalawigan", role:"Disciplinary authority over SK Pambayang Pederasyon Presidents (JMC 01-17, §31)." },
+        { name:"Office of the Ombudsman", role:"Concurrent disciplinary authority over all elective and appointive officials, including all SK officials (Ombudsman Act §21)." }
+      ]
+    }
+  },
+
+  pathfinder: [
+    { id:"q1", q:"Who is the SK official you want to complain against?",
+      a:[
+        { label:"SK Chairperson or Member", next:"r_chair" },
+        { label:"SK Secretary or Treasurer", next:"r_sectres" },
+        { label:"SK Pederasyon President", next:"q2" },
+        { label:"Other SK Pederasyon Officer", next:"r_other" }
+      ] },
+    { id:"q2", q:"What is the level of the SK Pederasyon President?",
+      a:[
+        { label:"Pambayan (Municipal)", next:"r_pamb" },
+        { label:"Panlungsod (City) — incl. HUC, ICC, Component, Pateros NCR", next:"r_panl" },
+        { label:"Panlalawigan (Provincial)", next:"r_panlawi" }
+      ] },
+  ],
+  pathResults: {
+    r_chair:{
+      title:"Sangguniang Bayan or Sangguniang Panlungsod",
+      body:"For an SK Chairperson or SK Member, file your verified complaint with the Sangguniang Bayan or Sangguniang Panlungsod that has jurisdiction over the SK official's barangay. The penalty (suspension up to 6 months or removal) requires a majority vote of all the members of that local Sanggunian.",
+      cite:"SK Reform Act, §18.",
+      tip:"You may also opt to file with the Office of the Ombudsman, which has concurrent jurisdiction over all SK officials."
+    },
+    r_sectres:{
+      title:"SK Council & KK Assembly",
+      body:"Suspension or removal of an SK Secretary or Treasurer is decided through a majority vote of all members of the Katipunan ng Kabataan in a regular or special assembly called for the purpose. Submit your verified complaint to the SK Council so the matter can be brought to the KK Assembly.",
+      cite:"SK Reform Act, §11.",
+      tip:"Coordinate with KK members early to ensure assembly quorum."
+    },
+    r_pamb:{
+      title:"Sangguniang Panlalawigan",
+      body:"For an SK Pambayang Pederasyon President, the disciplinary authority is the Sangguniang Panlalawigan.",
+      cite:"DILG–COMELEC–NYC JMC No. 01-17, §31.",
+      tip:"Reminder: only a fellow officer of the concerned Pederasyon may file."
+    },
+    r_panl:{
+      title:"Office of the President",
+      body:"For an SK Panlungsod Pederasyon President (including HUCs, ICCs, Component Cities, and Pateros, NCR), the disciplinary authority is the Office of the President.",
+      cite:"DILG–COMELEC–NYC JMC No. 01-17, §31.",
+      tip:"Reminder: only a fellow officer of the concerned Pederasyon may file."
+    },
+    r_panlawi:{
+      title:"Office of the President",
+      body:"For an SK Panlalawigan Pederasyon President, the disciplinary authority is the Office of the President.",
+      cite:"DILG–COMELEC–NYC JMC No. 01-17, §31.",
+      tip:"Reminder: only a fellow officer of the concerned Pederasyon may file."
+    },
+    r_other:{
+      title:"Concerned Sanggunian",
+      body:"For other SK Pederasyon Officers (i.e., not the Pederasyon President), file with the concerned Sanggunian.",
+      cite:"DILG–COMELEC–NYC JMC No. 01-17, §31.",
+      tip:"Reminder: only a fellow officer of the concerned Pederasyon may file."
+    }
+  },
+
+  steps: [
+    { n:1, title:"Check the local Sanggunian's rules",
+      body:"The Sangguniang Panlungsod or Bayan must promulgate rules on suspension and removal of elected SK officials, taking into account the LGC of 1991 and other applicable laws. If your Sanggunian has its own rules, follow them. If not, you may rely on the LGC.",
+      cite:"SK Reform Act, §18(b)." },
+    { n:2, title:"Prepare a verified complaint",
+      body:"A complaint is a pleading that alleges your cause of action against the respondent. Include the names and residences of complainant and respondent, your factual narrative, and your prayer (what you're asking for).",
+      cite:"2019 Amendments to the Rules of Civil Procedure, Rule 6, §3." },
+    { n:3, title:"Gather supporting evidence",
+      body:"Attach evidence to support your claims — minutes of meetings, attendance sheets, public records, screenshots, photos, official communications. Label them as exhibits (Exhibit A, Exhibit B, …).",
+      cite:"Primer §11.2." },
+    { n:4, title:"Meet the standard of proof",
+      body:"The required quantum of evidence in administrative proceedings is substantial evidence — such relevant evidence as a reasonable mind might accept as adequate to support a conclusion.",
+      cite:"Paredes v. Court of Appeals, G.R. No. 169534." },
+    { n:5, title:"Verify the complaint",
+      body:"Have an authorized affiant sign a verification stating: (a) the allegations are true and correct based on personal knowledge or authentic documents; (b) the pleading is not filed to harass or delay; and (c) the factual allegations have evidentiary support.",
+      cite:"2019 Amendments to the Rules of Civil Procedure, Rule 7, §4. Need help? Approach your local DILG office." },
+    { n:6, title:"File with the proper disciplinary authority",
+      body:"Use the Where Do I File? path finder above to identify the correct authority. File your verified complaint, with all annexes, with the right body — the wrong office can mean dismissal.",
+      cite:"SK Reform Act, §18; JMC 01-17, §31." },
+    { n:7, title:"Investigation and decision",
+      body:"The disciplinary authority will require the respondent to file a verified answer, then commence and complete the investigation, then issue a written decision stating clearly the facts and reasons.",
+      cite:"LGC §62(a), §66; JMC 01-17, §33 & §37." },
+    { n:8, title:"Appeal if needed",
+      body:"An aggrieved party may file an appeal within 30 days of receipt of the decision: to the Sangguniang Panlalawigan (for decisions of the Sangguniang Panlungsod of component cities & the Sangguniang Bayan), or to the Office of the President (for decisions of the Sangguniang Panlalawigan and the Sangguniang Panlungsod of HUCs/ICCs).",
+      cite:"LGC §67(a), §66(b); JMC 01-17, §38." }
+  ],
+
+  dilg: [
+    { title:"1. Prepare a letter request", body:"DILG only requires one (1) original copy of your letter request. A sample is available in Annex A of the primer." },
+    { title:"2. Send to DILG", body:"Email your letter to nboo.dilgco2020@gmail.com (per the DILG Citizen's Charter)." },
+    { title:"3. Action officer assigned", body:"DILG will receive the complaint and forward it to the CAPDD-PDS Section Chief, who will assign it to an Action Officer." },
+    { title:"4. Response released", body:"After assessment, drafting, review, recording, and signing, the response will be released. Total processing time: 1 working day + 2 hours." }
+  ],
+
+  grounds: [
+    { tag:"any", title:"Repeated absences from SK meetings", brief:"2 consecutive absences without valid cause, OR 4 accumulated within 12 months.",
+      detail:"Failure to attend the regular meetings of the Sangguniang Kabataan without valid cause for two (2) consecutive times or accumulated absences of four (4) within a period of twelve (12) months.",
+      evidence:"Minutes of meetings, attendance sheets, official notices of meeting, secretary's certifications.",
+      cite:"SK Reform Act, §18." },
+    { tag:"any", title:"Failure to convene KK assembly", brief:"Two consecutive periods missed.",
+      detail:"Failure to convene the regular assembly of the Katipunan ng Kabataan for two (2) consecutive times.",
+      evidence:"Calendar of assemblies, social media announcements (or absence thereof), KK members' affidavits.",
+      cite:"SK Reform Act, §18." },
+    { tag:"any", title:"Failure to convene SK meetings (Chair)", brief:"Three consecutive months without a meeting.",
+      detail:"Failure to convene the regular Sangguniang Kabataan meetings for three (3) consecutive months in the case of the Sangguniang Kabataan chairperson.",
+      evidence:"Meeting calendar, secretary's records, communications among SK members.",
+      cite:"SK Reform Act, §18." },
+    { tag:"any", title:"Failure to formulate CBYDP / ABYIP", brief:"Or to approve the annual budget on time.",
+      detail:"Failure to formulate the Comprehensive Barangay Youth Development Plan and the Annual Barangay Youth Investment Program, or approve the annual budget within the prescribed period of time without justifiable reason.",
+      evidence:"Submission records to the Sangguniang Barangay; absence of CBYDP/ABYIP filings; certifications from concerned offices.",
+      cite:"SK Reform Act, §18." },
+    { tag:"any", title:"Failure to implement ABYIP programs", brief:"Without justifiable reason.",
+      detail:"Failure to implement programs and projects outlined in the Annual Barangay Youth Investment Program without justifiable reason.",
+      evidence:"Approved ABYIP vs. accomplishment reports; documentation of unfunded or unstarted projects.",
+      cite:"SK Reform Act, §18." },
+    { tag:"any", title:"4 consecutive absences from Sangguniang Barangay sessions", brief:"For SK Chair (ex-officio member).",
+      detail:"Four (4) consecutive absences during the regular Sangguniang Barangay sessions without valid cause in the case of the Sangguniang Kabataan chairperson.",
+      evidence:"Sangguniang Barangay attendance records and minutes.",
+      cite:"SK Reform Act, §18." },
+    { tag:"any", title:"Conviction or graft violation", brief:"Crimes involving moral turpitude / anti-graft.",
+      detail:"Conviction by final judgment of a crime involving moral turpitude; and violation of existing laws against graft and corruption and other civil service laws, rules and regulations.",
+      evidence:"Certified copies of court decisions; Ombudsman or Sandiganbayan records.",
+      cite:"SK Reform Act, §18." },
+    { tag:"any", title:"Failure in duty / abuse of authority", brief:"Catch-all for serious breaches.",
+      detail:"Failure in the discharge of his or her duty or has committed abuse of authority.",
+      evidence:"Documented requests/complaints, witness affidavits, comparison of duties under the SK Reform Act vs. actual conduct.",
+      cite:"SK Reform Act, §18." },
+    { tag:"ped pres", title:"Abuse of authority (Pederasyon)", brief:"Applies to all SK Pederasyon officers.",
+      detail:"Abuse of authority — applicable to SK Pederasyon Officers, including the President.",
+      evidence:"Pederasyon resolutions, communications, witness statements.",
+      cite:"DILG–COMELEC–NYC JMC No. 01-17, §31(a)." },
+    { tag:"ped pres", title:"Moral turpitude offense / 6+ years imprisonment", brief:"Pederasyon-level ground.",
+      detail:"Commission of any offense involving moral turpitude or an offense punishable by at least prision mayor (6 years and 1 day to 12 years) imprisonment.",
+      evidence:"Certified copies of court records and information.",
+      cite:"JMC 01-17, §31(a)." },
+    { tag:"ped pres", title:"Failure to perform Pederasyon duties", brief:"Pederasyon-level ground.",
+      detail:"Failure to perform official duties and functions as Pederasyon Officer.",
+      evidence:"Pederasyon meeting minutes, work plans vs. accomplishments.",
+      cite:"JMC 01-17, §31(a)." },
+    { tag:"ped pres", title:"Violation of Pederasyon IRP", brief:"Internal Rules of Procedure breaches.",
+      detail:"Commission of any violations cited in the respective IRP of the concerned Pederasyon.",
+      evidence:"Copy of the Pederasyon IRP; documentation of the violation.",
+      cite:"JMC 01-17, §31(a)." },
+    { tag:"pres", title:"No regular Pederasyon session", brief:"For SK Pederasyon Presidents.",
+      detail:"Failure to conduct regular Pederasyon session or meeting, as specified in the respective IRP of the Pederasyon, without a justifiable cause.",
+      evidence:"IRP-specified meeting schedule vs. actual conduct; member testimonies.",
+      cite:"JMC 01-17, §31(b)." },
+    { tag:"pres", title:"No quarterly meeting with LYDC", brief:"For SK Pederasyon Presidents.",
+      detail:"Failure to hold regular meeting with the LYDC for at least once in every quarter without a justifiable cause.",
+      evidence:"LYDC records; coordination communications; quarterly meeting attendance.",
+      cite:"JMC 01-17, §31(b)." }
+  ],
+
+  timeline: [
+    { tag:"Day 0", title:"Complaint filed", body:"Verified complaint with annexes is filed with the disciplinary authority.", cite:"Primer §15." },
+    { tag:"Within 7 days", title:"Respondent required to answer", body:"OP or Sanggunian shall require the respondent to submit a verified answer.", cite:"LGC §62(a); JMC 01-17, §33(a)." },
+    { tag:"Within 15 days", title:"Verified answer due", body:"Respondent shall submit his/her verified answer.", cite:"LGC §62(a); JMC 01-17, §33(a)." },
+    { tag:"Within 10 days", title:"Investigation begins", body:"OP or Sanggunian shall commence the investigation after receipt of the verified answer.", cite:"LGC §62(a); JMC 01-17, §33(a)." },
+    { tag:"Within 90 days", title:"Investigation terminated", body:"Investigation shall be terminated.", cite:"LGC §66." },
+    { tag:"Within 30 days", title:"Written decision rendered", body:"OP or Sanggunian shall render a decision in writing stating clearly the facts and the reasons.", cite:"LGC §66; JMC 01-17, §37." },
+    { tag:"Within 30 days", title:"Appeal may be filed", body:"Aggrieved party may appeal: to Sangguniang Panlalawigan (for decisions of component-city Sangguniang Panlungsod & Sangguniang Bayan); or to OP (for decisions of Sangguniang Panlalawigan and HUC/ICC Sangguniang Panlungsod).", cite:"LGC §67(a), §66(b); JMC 01-17, §38." }
+  ],
+
+  champions: {
+    KK:{
+      label:"Katipunan ng Kabataan",
+      sub:"Citizens 15–30 yrs old residing in the barangay for at least 6 months, registered with COMELEC and/or SK Secretary records.",
+      actions:[
+        "Exercise your role as the highest policy-making body by approving and scrutinizing SK plans and programs.",
+        "Review and evaluate SK reports presented during KK assemblies.",
+        "Monitor performance of SK officials, implementation of SK PPAs, and budget utilization.",
+        "Report and/or file an administrative complaint, with gathered evidence, against erring SK officials."
+      ]
+    },
+    SK:{
+      label:"SK Officials",
+      sub:"Chairperson + 7 elected members per barangay; Secretary & Treasurer appointed from KK members.",
+      actions:[
+        "Deliver on campaign and CBYDP commitments.",
+        "Ensure transparency through proper documentation and public disclosure of transactions, minutes, activity and financial reports.",
+        "Communicate accomplishments, budget utilization, and decisions through KK assemblies and social media."
+      ]
+    },
+    LYDC:{
+      label:"Local Youth Development Councils",
+      sub:"In every province, city, municipality — composed of representatives of youth and youth-serving orgs.",
+      actions:[
+        "Advise and scrutinize the Local Youth Development Plan (LYDP) so it responds to youth needs.",
+        "Monitor and ensure implementation of youth development programs under the LYDP.",
+        "Evaluate SK performance in implementing PPAs.",
+        "Report and/or file an administrative complaint, with gathered evidence, against erring SK officials."
+      ]
+    },
+    LYDO:{
+      label:"Local Youth Development Offices",
+      sub:"In every province, city, and municipality — headed by a youth development officer (rank of at least division chief).",
+      actions:[
+        "Provide institutional support and oversight in SKs' planning and reporting mechanisms.",
+        "Facilitate capacity-building on participation, transparency, accountability, and anti-corruption.",
+        "Support the monitoring and evaluation of SK PPAs."
+      ]
+    },
+    SANG:{
+      label:"Local Sanggunian",
+      sub:"Sangguniang Panlungsod / Bayan / Panlalawigan — disciplinary authority over erring SK officials.",
+      actions:[
+        "Promulgate rules and procedures governing accountability mechanisms of SK officials.",
+        "Promptly receive, assess, and investigate administrative complaints against erring SK officials.",
+        "Exercise disciplinary authority over erring SK officials."
+      ]
+    }
+  },
+
+  quiz: [
+    { q:"What does pananagutan come from?", opts:["Sangkot","Sagot","Sandigan","Sundalo"], a:1,
+      why:"Pananagutan comes from sagot — \"answer\". It's the obligation to respond to questions about one's conduct." },
+    { q:"What percentage of a barangay's general fund goes to SK every year?", opts:["5%","8%","10%","15%"], a:2,
+      why:"10% of each barangay's general fund is set aside annually for the SK (SK Reform Act §20)." },
+    { q:"Who has disciplinary authority over an SK Chairperson?", opts:["Office of the President","Sangguniang Panlalawigan","Sangguniang Bayan or Panlungsod","Barangay Captain"], a:2,
+      why:"By majority vote, the Sangguniang Bayan or Panlungsod with jurisdiction in the SK Chair's barangay (SK Reform Act §18)." },
+    { q:"Who decides on the suspension or removal of an SK Secretary or Treasurer?", opts:["Sangguniang Bayan","KK Assembly","Office of the Ombudsman","DILG"], a:1,
+      why:"By majority vote of all KK members in a regular or special assembly called for the purpose (SK Reform Act §11)." },
+    { q:"What standard of proof is required in administrative complaints?", opts:["Beyond reasonable doubt","Preponderance of evidence","Substantial evidence","Clear and convincing evidence"], a:2,
+      why:"Substantial evidence — such relevant evidence as a reasonable mind might accept as adequate to support a conclusion (Paredes v. CA)." },
+    { q:"Within how many days must the respondent submit a verified answer?", opts:["7 days","15 days","30 days","60 days"], a:1,
+      why:"Within 15 days from receipt of notice (LGC §62(a); JMC 01-17, §33(a))." },
+    { q:"What is the maximum suspension for an SK official?", opts:["3 months","6 months","12 months","No limit"], a:1,
+      why:"Suspension for not more than six (6) months under the SK Reform Act, after due process." },
+    { q:"Who may file a complaint against an SK Pederasyon Officer or President?", opts:["Any private individual","Any SK Chair","Only a fellow officer of the concerned Pederasyon","Only the Office of the President"], a:2,
+      why:"Only a fellow officer of the concerned SK Pederasyon may file (JMC 01-17, §31)." },
+    { q:"Removal from office bars candidacy for any elective position. True or false?", opts:["True","False"], a:0,
+      why:"True — under LGC §66(b), removal from office through an admin investigation is a bar to candidacy for any elective position." },
+    { q:"Within how many days from the start of investigation must it be terminated?", opts:["30 days","60 days","90 days","180 days"], a:2,
+      why:"Within 90 days from the start of investigation (LGC §66)." }
+  ],
+
+  myths: [
+    { myth:"\"Hindi naman talaga binibigyan ng pera ang SK.\"",
+      truth:"By law, 10% of each barangay's general fund is set aside annually for the SK and disbursed solely for youth development.",
+      cite:"SK Reform Act, §20." },
+    { myth:"\"Wala namang pwedeng magfile ng kaso laban sa SK official.\"",
+      truth:"Any private individual or any government officer may file an administrative complaint. The Office of the President and the Ombudsman may even act motu proprio.",
+      cite:"Primer §9; Ombudsman Act §15(1)." },
+    { myth:"\"Ombudsman lang ang pwedeng magdesisyon.\"",
+      truth:"Local Sanggunian, KK Assembly, Office of the President, and Sangguniang Panlalawigan all have disciplinary authority over different SK officials. The Ombudsman holds concurrent — not exclusive — jurisdiction.",
+      cite:"Primer §10; Ombudsman v. Galicia." },
+    { myth:"\"Pwede mag-investigate kahit malapit na election.\"",
+      truth:"No investigation may be held within 90 days immediately prior to any local election; preventive suspensions during that period are automatically lifted.",
+      cite:"LGC §62(c)." },
+    { myth:"\"Pag suspended ka, hindi ka na talaga pwedeng tumakbo ulit.\"",
+      truth:"Suspension does not bar candidacy as long as qualifications are met. Removal, however, does bar candidacy for any elective position.",
+      cite:"LGC §66(b)." },
+    { myth:"\"Verified complaint? Ang gulo nun.\"",
+      truth:"It's just a complaint signed under oath stating that the allegations are true and correct based on personal knowledge or authentic documents. Templates exist — DILG can also assist you.",
+      cite:"2019 Amendments, Rule 7, §4; Primer §11.2." }
+  ],
+
+  checklist: [
+    "SK conducts regular meetings (minutes are accessible).",
+    "KK assemblies are convened on schedule and properly announced.",
+    "CBYDP and ABYIP are formulated, approved, and publicly available.",
+    "ABYIP programs and projects are actually being implemented.",
+    "Annual SK budget is approved on time and disclosed to the KK.",
+    "SK financial reports are published or shared during assemblies.",
+    "Procurement follows RA 12009 (NGPA) — bid documents traceable.",
+    "SK officials submit SALN as required.",
+    "SK Chair attends Sangguniang Barangay sessions consistently.",
+    "Channels exist for KK members to raise concerns and complaints."
+  ],
+
+  faq: [
+    { q:"What is pananagutan?", a:"Pananagutan comes from the word sagot — \"answer\". It is the obligation to respond to questions regarding one's conduct, and it covers responsibility, obligation, and liability." },
+    { q:"Are SK officials really considered public officers?", a:"Yes. SK officials, whether elected or appointed, are public officers. They must be accountable to the people at all times under Article XI, Section 1 of the 1987 Constitution." },
+    { q:"What is substantial evidence?", a:"Such relevant evidence as a reasonable mind might accept as adequate to support a conclusion. It is the standard of proof in administrative proceedings." },
+    { q:"Can I file with the Ombudsman directly?", a:"Yes. The Ombudsman has concurrent disciplinary authority over all elective and appointive officials. Once the Ombudsman exercises jurisdiction, it excludes other disciplinary authorities." },
+    { q:"What if my Sanggunian has not promulgated rules on SK suspension/removal?", a:"You may file an administrative complaint based on the Local Government Code of 1991." },
+    { q:"How long does the process take?", a:"Investigation must be terminated within 90 days; a written decision issued within 30 days after that. An appeal may be filed within 30 days from receipt of the decision." }
+  ]
+};
+
+/* =============================================================
+   PROGRESS / STATE
+============================================================= */
+const STORAGE_KEY = "sandigan-progress-v1";
+const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+state.learn = state.learn || {};
+state.laws = state.laws || {};
+state.steps = state.steps || {};
+state.quiz = state.quiz || { score:0, answered:0 };
+state.checklist = state.checklist || {};
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateProgress(); }
+function updateProgress(){
+  const totals = DATA.learn.length + DATA.laws.length + DATA.steps.length + DATA.quiz.length;
+  const done =
+    Object.values(state.learn).filter(Boolean).length +
+    Object.values(state.laws).filter(Boolean).length +
+    Object.values(state.steps).filter(Boolean).length +
+    (state.quiz.answered || 0);
+  const pct = Math.round((done/totals)*100);
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("learnStatus").textContent = `${Object.values(state.learn).filter(Boolean).length} / ${DATA.learn.length}`;
+  document.getElementById("lawsStatus").textContent = `${Object.values(state.laws).filter(Boolean).length} / ${DATA.laws.length}`;
+}
+
+/* =============================================================
+   RENDER: LEARN
+============================================================= */
+const learnGrid = document.getElementById("learnGrid");
+DATA.learn.forEach(item=>{
+  const el = document.createElement("button");
+  el.className = "text-left bg-white border-4 border-ink rounded-3xl p-6 pop fade-in";
+  el.innerHTML = `
+    <div class="flex items-center justify-between mb-3">
+      <span class="chip bg-sun">${item.chip}</span>
+      <span class="text-xs font-bold text-ink-mute" data-done-label="${item.id}">${state.learn[item.id]?"✓ Done":"Tap to open"}</span>
+    </div>
+    <h3 class="display text-2xl font-extrabold mb-1">${item.title}</h3>
+    <p class="text-ink/70">${item.teaser}</p>
+  `;
+  el.addEventListener("click", ()=> openModal({
+    chip:item.chip, title:item.title,
+    body: `<ul class="list-disc pl-5 space-y-2">${item.points.map(p=>`<li>${p}</li>`).join("")}</ul>`,
+    cite:item.cite,
+    actions:[
+      { label: state.learn[item.id]?"Mark as not done":"Mark as done", style:"bg-ink text-sun", run:()=>{
+        state.learn[item.id] = !state.learn[item.id]; save();
+        el.querySelector(`[data-done-label="${item.id}"]`).textContent = state.learn[item.id]?"✓ Done":"Tap to open";
+        closeModal(); toast(state.learn[item.id]?"Marked as done":"Unmarked");
+      }}
+    ]
+  }));
+  learnGrid.appendChild(el);
+});
+
+/* =============================================================
+   RENDER: LAWS
+============================================================= */
+const lawsGrid = document.getElementById("lawsGrid");
+DATA.laws.forEach(law=>{
+  const el = document.createElement("div");
+  el.className = "legal-card bg-cream border-4 border-ink rounded-3xl p-5 pop";
+  el.dataset.open = state.laws[law.id] ? "true" : "false";
+  el.innerHTML = `
+    <button class="w-full text-left toggle">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="chip bg-sun">${law.chip}</span>
+          <h3 class="display text-xl font-extrabold mt-2">${law.title}</h3>
+        </div>
+        <span class="display text-3xl font-extrabold text-ink/60 caret">+</span>
+      </div>
+    </button>
+    <div class="legal-body mt-4 grid sm:grid-cols-3 gap-3 text-sm">
+      <div class="bg-white border-2 border-ink rounded-xl p-3"><div class="chip bg-white mb-2">What it is</div><p>${law.what}</p></div>
+      <div class="bg-white border-2 border-ink rounded-xl p-3"><div class="chip bg-white mb-2">Why it matters</div><p>${law.why}</p></div>
+      <div class="bg-white border-2 border-ink rounded-xl p-3"><div class="chip bg-white mb-2">For the youth</div><p>${law.youth}</p></div>
+    </div>
+  `;
+  el.querySelector(".toggle").addEventListener("click", ()=>{
+    const open = el.dataset.open === "true";
+    el.dataset.open = open ? "false" : "true";
+    el.querySelector(".caret").textContent = open ? "+" : "−";
+    state.laws[law.id] = !open; save();
+  });
+  if (el.dataset.open === "true") el.querySelector(".caret").textContent = "−";
+  lawsGrid.appendChild(el);
+});
+
+/* =============================================================
+   RENDER: STAKEHOLDERS
+============================================================= */
+const stakeKeys = [["liable","Liable"],["file","Who files"],["auth","Authority"]];
+const stakeTabs = document.getElementById("stakeTabs");
+const stakePanes = document.getElementById("stakePanes");
+stakeKeys.forEach(([k,label],i)=>{
+  const b = document.createElement("button");
+  b.className = "tab-btn pill bg-white";
+  b.dataset.active = i===0 ? "true" : "false";
+  b.dataset.key = k;
+  b.textContent = label;
+  b.addEventListener("click", ()=>{
+    [...stakeTabs.children].forEach(c=>c.dataset.active="false");
+    b.dataset.active = "true";
+    renderStake(k);
+  });
+  stakeTabs.appendChild(b);
+});
+function renderStake(k){
+  const data = DATA.stake[k];
+  stakePanes.innerHTML = `
+    <div class="md:col-span-3 mb-2">
+      <div class="display text-2xl font-extrabold">${data.chip}</div>
+      <p class="text-ink/75">${data.desc}</p>
+    </div>
+    ${data.items.map(it=>`
+      <div class="bg-white border-4 border-ink rounded-3xl p-5 pop">
+        <div class="display text-lg font-extrabold mb-2">${it.name}</div>
+        <p class="text-ink/80 text-sm">${it.role}</p>
+      </div>
+    `).join("")}
+  `;
+}
+renderStake("liable");
+
+/* =============================================================
+   RENDER: PATH FINDER (decision tree)
+============================================================= */
+const PF = { history:[], current:"q1" };
+const pfQuestion = document.getElementById("pfQuestion");
+const pfChoices = document.getElementById("pfChoices");
+const pfResult = document.getElementById("pfResult");
+const pfDots = document.getElementById("pfDots");
+const pfStepLabel = document.getElementById("pfStepLabel");
+function renderPF(){
+  pfResult.classList.add("hidden");
+  pfChoices.innerHTML = "";
+  if (PF.current.startsWith("r_")) return renderPFResult();
+  const q = DATA.pathfinder.find(x=>x.id===PF.current);
+  pfQuestion.textContent = q.q;
+  q.a.forEach(opt=>{
+    const b = document.createElement("button");
+    b.className = "popsm bg-white border-4 border-ink rounded-2xl p-4 text-left font-bold ring-ink";
+    b.textContent = opt.label;
+    b.addEventListener("click", ()=>{
+      PF.history.push(PF.current);
+      PF.current = opt.next;
+      renderPF();
+    });
+    pfChoices.appendChild(b);
+  });
+  drawDots();
+}
+function renderPFResult(){
+  const r = DATA.pathResults[PF.current];
+  pfQuestion.textContent = "Here's where to file:";
+  pfChoices.innerHTML = "";
+  pfResult.classList.remove("hidden");
+  pfResult.innerHTML = `
+    <div class="bg-sun border-4 border-ink rounded-3xl p-6 pop">
+      <div class="chip bg-white">Recommended authority</div>
+      <h4 class="display text-2xl font-extrabold mt-2">${r.title}</h4>
+      <p class="mt-2 text-ink/85">${r.body}</p>
+      <div class="mt-3 text-xs text-ink-mute"><strong>Basis:</strong> ${r.cite}</div>
+      <div class="mt-3 p-3 bg-white border-2 border-ink rounded-xl text-sm"><strong>Tip:</strong> ${r.tip}</div>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a href="#process" class="popsm bg-ink text-sun px-4 py-2 rounded-xl font-bold">See how to file →</a>
+        <a href="#templates" class="popsm bg-coral text-white px-4 py-2 rounded-xl font-bold">Get templates →</a>
+      </div>
+    </div>
+  `;
+  drawDots();
+}
+function drawDots(){
+  const len = PF.history.length + 1;
+  pfDots.innerHTML = "";
+  for (let i=0;i<len;i++){
+    const d = document.createElement("div");
+    d.className = "step-dot done";
+    pfDots.appendChild(d);
+  }
+  pfStepLabel.textContent = PF.current.startsWith("r_") ? "Result" : `Step ${len}`;
+}
+document.getElementById("pfBack").addEventListener("click", ()=>{
+  if (PF.history.length===0) return;
+  PF.current = PF.history.pop();
+  renderPF();
+});
+document.getElementById("pfReset").addEventListener("click", ()=>{
+  PF.history=[]; PF.current="q1"; renderPF();
+});
+renderPF();
+
+/* =============================================================
+   RENDER: STEPS
+============================================================= */
+const stepList = document.getElementById("stepList");
+DATA.steps.forEach(s=>{
+  const li = document.createElement("li");
+  li.className = "bg-white border-4 border-ink rounded-3xl p-5 pop";
+  const done = state.steps[s.n] ? true : false;
+  li.innerHTML = `
+    <details ${done?"":"open"} class="group">
+      <summary class="flex items-start gap-4">
+        <div class="display text-3xl font-extrabold w-12 h-12 grid place-items-center bg-sun border-4 border-ink rounded-xl shrink-0">${s.n}</div>
+        <div class="flex-1">
+          <div class="flex items-center justify-between gap-3">
+            <h4 class="display text-xl font-extrabold">${s.title}</h4>
+            <span class="text-xs font-bold ${done?"text-mint-deep":"text-ink-mute"}" data-status="${s.n}">${done?"✓ Done":"Tap to expand"}</span>
+          </div>
+        </div>
+      </summary>
+      <div class="mt-3 ml-16">
+        <p class="text-ink/85">${s.body}</p>
+        <div class="text-xs text-ink-mute mt-2"><strong>Basis:</strong> ${s.cite}</div>
+        <button class="mt-3 popsm bg-ink text-sun px-3 py-1.5 rounded-lg font-bold text-sm" data-toggle="${s.n}">${done?"Mark as not done":"Mark as done"}</button>
+      </div>
+    </details>
+  `;
+  li.querySelector(`[data-toggle="${s.n}"]`).addEventListener("click", e=>{
+    e.preventDefault();
+    state.steps[s.n] = !state.steps[s.n];
+    save();
+    const d = state.steps[s.n];
+    li.querySelector(`[data-status="${s.n}"]`).textContent = d?"✓ Done":"Tap to expand";
+    li.querySelector(`[data-status="${s.n}"]`).className = `text-xs font-bold ${d?"text-mint-deep":"text-ink-mute"}`;
+    e.target.textContent = d?"Mark as not done":"Mark as done";
+  });
+  stepList.appendChild(li);
+});
+
+/* =============================================================
+   RENDER: DILG STEPS
+============================================================= */
+const dilgSteps = document.getElementById("dilgSteps");
+DATA.dilg.forEach(s=>{
+  const el = document.createElement("div");
+  el.className = "bg-white border-4 border-ink rounded-2xl p-4 popsm";
+  el.innerHTML = `<div class="display font-bold text-lg mb-1">${s.title}</div><p class="text-sm text-ink/80">${s.body}</p>`;
+  dilgSteps.appendChild(el);
+});
+
+/* =============================================================
+   RENDER: GROUNDS
+============================================================= */
+const groundsGrid = document.getElementById("groundsGrid");
+function renderGrounds(filter){
+  groundsGrid.innerHTML = "";
+  DATA.grounds.filter(g=> filter==="all" || g.tag.includes(filter)).forEach(g=>{
+    const el = document.createElement("button");
+    el.className = "text-left bg-white border-4 border-ink rounded-2xl p-5 pop fade-in";
+    el.innerHTML = `
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        ${g.tag.split(" ").map(t=>`<span class="chip bg-sun">${({any:"Any SK",ped:"Pederasyon",pres:"Pederasyon Pres."})[t]||t}</span>`).join("")}
+      </div>
+      <div class="display text-lg font-extrabold leading-snug">${g.title}</div>
+      <p class="text-ink/70 text-sm mt-1">${g.brief}</p>
+    `;
+    el.addEventListener("click", ()=> openModal({
+      chip: g.tag.includes("any") ? "Ground · Any SK Official" : (g.tag.includes("pres")?"Ground · Pederasyon President":"Ground · Pederasyon"),
+      title: g.title,
+      body: `
+        <p><strong>What it means:</strong> ${g.detail}</p>
+        <p class="mt-3"><strong>Why it matters:</strong> SK officials hold public trust. Failing this duty undermines youth governance and the use of public funds.</p>
+        <p class="mt-3"><strong>Evidence to gather:</strong> ${g.evidence}</p>
+      `,
+      cite: g.cite,
+      actions: [
+        { label:"Use this in a complaint", style:"bg-ink text-sun", run:()=>{ closeModal(); document.getElementById("templates").scrollIntoView({behavior:"smooth"}); } }
+      ]
+    }));
+    groundsGrid.appendChild(el);
+  });
+}
+document.querySelectorAll(".ground-filter").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll(".ground-filter").forEach(x=>x.dataset.active="false");
+    b.dataset.active="true";
+    renderGrounds(b.dataset.filter);
+  });
+});
+renderGrounds("all");
+
+/* =============================================================
+   RENDER: TIMELINE
+============================================================= */
+const rail = document.getElementById("timelineRail");
+DATA.timeline.forEach((t,i)=>{
+  const el = document.createElement("div");
+  el.className = "relative w-72 sm:w-80 shrink-0";
+  el.innerHTML = `
+    <div class="absolute left-1/2 -translate-x-1/2 -top-3">
+      <div class="w-6 h-6 rounded-full bg-sun border-4 border-ink"></div>
+    </div>
+    <div class="bg-white border-4 border-ink rounded-2xl p-4 pop mt-8">
+      <div class="chip bg-sun mb-2">${t.tag}</div>
+      <div class="display font-extrabold text-lg leading-tight">${t.title}</div>
+      <p class="text-sm text-ink/80 mt-2">${t.body}</p>
+      <div class="text-[11px] text-ink-mute mt-2"><strong>Basis:</strong> ${t.cite}</div>
+    </div>
+  `;
+  rail.appendChild(el);
+});
+
+/* =============================================================
+   RENDER: CHAMPIONS
+============================================================= */
+const champTabs = document.getElementById("champTabs");
+const champPanes = document.getElementById("champPanes");
+const champKeys = Object.keys(DATA.champions);
+champKeys.forEach((k,i)=>{
+  const b = document.createElement("button");
+  b.className = "tab-btn pill bg-white";
+  b.dataset.active = i===0?"true":"false";
+  b.textContent = DATA.champions[k].label;
+  b.addEventListener("click", ()=>{
+    [...champTabs.children].forEach(c=>c.dataset.active="false");
+    b.dataset.active="true";
+    renderChamp(k);
+  });
+  champTabs.appendChild(b);
+});
+function renderChamp(k){
+  const c = DATA.champions[k];
+  champPanes.innerHTML = `
+    <div class="bg-white border-4 border-ink rounded-3xl p-6 pop fade-in">
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-1">
+          <div class="chip bg-sun mb-3">Stakeholder</div>
+          <div class="display text-2xl font-extrabold">${c.label}</div>
+          <p class="text-ink/75 mt-2 text-sm">${c.sub}</p>
+        </div>
+        <div class="lg:col-span-2">
+          <div class="chip bg-sun mb-3">How to promote accountability</div>
+          <ul class="space-y-3">
+            ${c.actions.map(a=>`
+              <li class="flex gap-3 items-start bg-cream border-2 border-ink rounded-xl p-3">
+                <span class="display text-lg font-extrabold">★</span>
+                <span>${a}</span>
+              </li>`).join("")}
+          </ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+renderChamp("KK");
+
+/* =============================================================
+   RENDER: QUIZ
+============================================================= */
+const quizCard = document.getElementById("quizCard");
+let quizIdx = 0, quizScore = 0, quizAnswered = new Set();
+function renderQuiz(){
+  if (quizIdx >= DATA.quiz.length) return renderQuizResult();
+  const q = DATA.quiz[quizIdx];
+  quizCard.innerHTML = `
+    <div class="flex items-center justify-between mb-4">
+      <div class="chip bg-sun">Q${quizIdx+1} / ${DATA.quiz.length}</div>
+      <div class="text-xs font-bold text-ink-mute">Score: ${quizScore}</div>
+    </div>
+    <h3 class="display text-2xl sm:text-3xl font-extrabold mb-5">${q.q}</h3>
+    <div class="grid gap-3" id="quizOpts"></div>
+    <div id="quizExplain" class="hidden mt-5"></div>
+    <div class="mt-5 flex justify-between">
+      <button class="popsm bg-white px-4 py-2 rounded-xl font-bold ring-ink" id="qPrev">← Previous</button>
+      <button class="popsm bg-ink text-sun px-4 py-2 rounded-xl font-bold" id="qNext">Next →</button>
+    </div>
+  `;
+  const optsBox = quizCard.querySelector("#quizOpts");
+  q.opts.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.className = "quiz-opt text-left popsm bg-white border-4 border-ink rounded-2xl p-4 font-bold";
+    b.textContent = o;
+    b.addEventListener("click", ()=>{
+      [...optsBox.children].forEach((c,j)=>{
+        if (j===q.a) c.dataset.state = "correct";
+        else if (j===i) c.dataset.state = "wrong";
+        else c.dataset.state = "dim";
+        c.disabled = true;
+      });
+      const correct = i===q.a;
+      if (correct && !quizAnswered.has(quizIdx)) { quizScore++; }
+      quizAnswered.add(quizIdx);
+      state.quiz.score = quizScore;
+      state.quiz.answered = quizAnswered.size;
+      save();
+      const ex = quizCard.querySelector("#quizExplain");
+      ex.classList.remove("hidden");
+      ex.innerHTML = `<div class="answer-reveal bg-cream border-2 border-ink rounded-xl p-4">
+        <div class="font-bold mb-1">${correct?"Correct.":"Not quite."}</div>
+        <p class="text-sm text-ink/85">${q.why}</p>
+      </div>`;
+    });
+    optsBox.appendChild(b);
+  });
+  quizCard.querySelector("#qPrev").addEventListener("click", ()=>{ if (quizIdx>0){ quizIdx--; renderQuiz(); }});
+  quizCard.querySelector("#qNext").addEventListener("click", ()=>{ quizIdx++; renderQuiz(); });
+}
+function renderQuizResult(){
+  const total = DATA.quiz.length;
+  const pct = Math.round(quizScore/total*100);
+  let badge = "Pananagutan apprentice";
+  if (pct>=90) badge = "Pananagutan champion";
+  else if (pct>=70) badge = "Pananagutan pro";
+  else if (pct>=50) badge = "On your way";
+  quizCard.innerHTML = `
+    <div class="text-center">
+      <div class="chip bg-sun">Result</div>
+      <div class="display text-6xl font-extrabold mt-3">${quizScore} / ${total}</div>
+      <div class="display text-2xl font-bold mt-2">${badge}</div>
+      <p class="text-ink/75 mt-3">Want to try again? Hit retake.</p>
+      <div class="mt-5 flex justify-center gap-3">
+        <button class="pop bg-ink text-sun px-5 py-3 rounded-2xl font-bold" id="qRetake">Retake</button>
+        <a href="#templates" class="popsm bg-sun px-5 py-3 rounded-2xl font-bold ring-ink">Get templates</a>
+      </div>
+    </div>
+  `;
+  document.getElementById("qRetake").addEventListener("click", ()=>{ quizIdx=0; quizScore=0; quizAnswered.clear(); state.quiz={score:0,answered:0}; save(); renderQuiz(); });
+}
+renderQuiz();
+
+/* =============================================================
+   RENDER: MYTHS
+============================================================= */
+const mythGrid = document.getElementById("mythGrid");
+DATA.myths.forEach(m=>{
+  const el = document.createElement("div");
+  el.className = "border-4 border-ink rounded-3xl overflow-hidden pop";
+  el.innerHTML = `
+    <div class="myth p-5 border-b-4 border-ink">
+      <div class="chip bg-coral text-white">Myth</div>
+      <p class="display text-lg font-bold mt-2">${m.myth}</p>
+    </div>
+    <div class="truth p-5">
+      <div class="chip bg-mint text-white">Fact</div>
+      <p class="mt-2">${m.truth}</p>
+      <div class="text-xs text-ink-mute mt-2"><strong>Basis:</strong> ${m.cite}</div>
+    </div>
+  `;
+  mythGrid.appendChild(el);
+});
+
+/* =============================================================
+   RENDER: CHECKLIST
+============================================================= */
+const cl = document.getElementById("checklistList");
+const clScore = document.getElementById("checklistScore");
+DATA.checklist.forEach((c,i)=>{
+  const id = "cl"+i;
+  const row = document.createElement("label");
+  row.className = "flex items-start gap-3 py-2 border-b border-ink/10 last:border-0 cursor-pointer";
+  row.innerHTML = `
+    <input type="checkbox" id="${id}" ${state.checklist[i]?"checked":""} />
+    <span class="font-medium">${c}</span>
+  `;
+  row.querySelector("input").addEventListener("change", e=>{
+    state.checklist[i] = e.target.checked; save();
+    updateClScore();
+  });
+  cl.appendChild(row);
+});
+function updateClScore(){
+  const n = Object.values(state.checklist).filter(Boolean).length;
+  const t = DATA.checklist.length;
+  let label = "Needs serious work";
+  const pct = n/t;
+  if (pct>=0.9) label = "Pananagutan model";
+  else if (pct>=0.7) label = "Solid accountability";
+  else if (pct>=0.5) label = "Halfway there";
+  clScore.textContent = `${n}/${t} ticked — ${label}.`;
+}
+updateClScore();
+
+/* =============================================================
+   RENDER: TEMPLATES (preview + download)
+============================================================= */
+const LETTER = `March 21, 2026
+
+HON. MEMBERS OF THE SANGGUNIANG PANLUNGSOD
+[City Hall Address]
+[City, Province]
+
+SUBJECT: Administrative Complaint Against [NAME OF SK OFFICIAL],
+SK Chairperson, Brgy. [Barangay Name]
+
+Dear Members of the Sanggunian:
+
+I respectfully write to request the appropriate action of your Honorable Body against [NAME OF SK OFFICIAL], the incumbent Sangguniang Kabataan (SK) Chairperson of Barangay [Barangay Name], [City/Municipality], for violations of his/her duties and responsibilities under Republic Act No. 10742, otherwise known as the "Sangguniang Kabataan Reform Act of 2015," and its Implementing Rules and Regulations.
+
+As detailed in the attached Complaint-Affidavit, respondent has repeatedly failed to perform essential functions of his/her office, namely:
+  - Failed to convene the Katipunan ng Kabataan (KK) assembly for the required periods;
+  - Did not conduct regular SK meetings for several consecutive months; and
+  - Failed to formulate and submit the Comprehensive Barangay Youth Development Plan (CBYDP) and the Annual Barangay Youth Investment Program (ABYIP).
+
+These acts constitute clear violations of Section 18 of Republic Act No. 10742, which provides grounds for the suspension or removal of SK officials, including failure to convene the KK assembly, failure to implement approved programs, and gross neglect in the discharge of duties.
+
+In view of the foregoing, I respectfully request that the Sangguniang Panlungsod take cognizance of the attached complaint, conduct the necessary proceedings in accordance with law, and impose the appropriate administrative sanctions upon the respondent, as may be warranted by the evidence.
+
+I trust in your Honorable Body's commitment to uphold accountability and ensure that public officials faithfully discharge their duties.
+
+Thank you for your time and consideration.
+
+Respectfully,
+
+[YOUR NAME]
+Complainant
+[Address] · [Email] · [Phone]
+
+— Adapted from Annex A, Sandigan ng Kabataan: A Primer on the Accountability of SK Officials (GoodGovPH, 2026).`;
+
+const VERIFIED = `Republic of the Philippines
+Sangguniang Panlungsod of [City]
+[Address]
+
+[YOUR NAME],
+   Complainant,
+
+  - versus -
+
+[NAME OF SK OFFICIAL],
+SK Chairperson, Barangay [Barangay], [City]
+   Respondent.
+
+COMPLAINT-AFFIDAVIT
+
+I, [YOUR NAME], of legal age, Filipino, and a resident of Barangay [Barangay], [City], after having been duly sworn, depose and state:
+
+I. PARTIES AND JURISDICTION
+1. I am a registered member of the Katipunan ng Kabataan ("KK") of Barangay [Barangay].
+2. Respondent [NAME] is the incumbent Sangguniang Kabataan ("SK") Chairperson of Barangay [Barangay], [City], who may be served with notices and processes at the Barangay Hall.
+3. This Complaint is filed before the Sangguniang Panlungsod of [City], which has authority to suspend or remove SK officials after due process pursuant to Section 18 of Republic Act No. 10742 ("SK Reform Act"), as amended, and its Implementing Rules and Regulations ("SK Reform Act IRR").
+
+II. FACTUAL ANTECEDENTS
+4. Since assuming office on [DATE], respondent has repeatedly failed to perform his/her duties as SK Chairperson.
+   4.1. Respondent failed to convene the Katipunan ng Kabataan (KK) assembly for two consecutive periods. (Exhibit "A")
+   4.2. Respondent likewise failed to convene regular Sangguniang Kabataan meetings for at least three (3) consecutive months. (Exhibit "B")
+   4.3. Respondent failed to formulate and submit the Comprehensive Barangay Youth Development Plan (CBYDP) and the Annual Barangay Youth Investment Program (ABYIP) within the period required by law. (Exhibit "C")
+5. Due to these failures, no youth programs or projects were implemented for the years [PERIOD], depriving the youth of Barangay [Barangay] of programs intended for their development.
+
+III. CAUSE OF ACTION
+6. Despite repeated requests from KK members and barangay officials, respondent failed to take corrective action without any justifiable reason.
+7. These acts constitute violations of the duties and responsibilities of an SK official under the law:
+   7.1. Failure to convene the KK assembly for two (2) consecutive periods, violating Section 8(a) in relation to Section 18(b) of RA 10742.
+   7.2. Failure to convene regular SK meetings for at least three (3) consecutive months, in violation of Section 18(h) of RA 10742.
+   7.3. Failure to formulate and submit the CBYDP and ABYIP within the period required by law, in violation of Sections 9 and 10 of RA 10742.
+   7.4. Failure to implement required plans and programs under Section 18(e) and Section 18(h) of RA 10742.
+
+IV. PRAYER
+8. WHEREFORE, premises considered, it is respectfully prayed that:
+   8.1. Respondent be found administratively liable for violations of RA 10742 and its IRR;
+   8.2. Respondent be removed from office, or in the alternative, suspended, as warranted by the evidence; and
+   8.3. Such other reliefs as may be just and equitable be granted.
+
+IN WITNESS WHEREOF, I have hereunto set my hand this [DATE] in [City], [Province].
+
+[YOUR NAME]
+Complainant
+
+
+Republic of the Philippines  )
+                              ).s.s
+
+VERIFICATION AND CERTIFICATION OF NON-FORUM-SHOPPING
+
+I, [YOUR NAME], Filipino, of legal age, after being sworn in accordance with law, hereby depose and state that:
+1. I am the Complainant in the instant case;
+2. I have caused the preparation of the foregoing COMPLAINT-AFFIDAVIT;
+3. The allegations therein are true and correct based on personal knowledge and authentic documents.
+4. The petition is being filed not to harass, cause unnecessary delay, or needlessly increase the cost of litigation;
+5. The factual allegations therein have evidentiary support or, if specifically so identified, will likewise have evidentiary support after a reasonable opportunity for discovery;
+6. I have not commenced any action or filed any claim involving the same issues in any court, tribunal, or quasi-judicial agency, and to the best of my knowledge, no such action or claim is pending in any court, tribunal, or quasi-judicial agency;
+7. If I should learn that a similar action has been filed which is pending in any court, tribunal or agency, I shall report said fact to this Honorable Court within five (5) days from knowledge.
+
+IN WITNESS WHEREOF, I have hereunto set my hand this [DATE] in [City], Philippines.
+
+[YOUR NAME]
+Affiant
+
+SUBSCRIBED AND SWORN to before me, this [DATE] in [City], affiant exhibiting to me his/her competent proof of identification: [ID DETAILS].
+
+Doc No. _____
+Page No. _____
+Book No. _____
+Series of _____
+
+— Adapted from Annex B, Sandigan ng Kabataan: A Primer on the Accountability of SK Officials (GoodGovPH, 2026).`;
+
+document.getElementById("letterPreview").textContent = LETTER;
+document.getElementById("verifiedPreview").textContent = VERIFIED;
+document.querySelectorAll("[data-download]").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    const which = b.dataset.download;
+    const text = which==="letter" ? LETTER : VERIFIED;
+    const name = which==="letter" ? "SK-Complaint-Letter-Request.txt" : "SK-Verified-Complaint-Affidavit.txt";
+    const blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href=url; a.download=name; a.click();
+    URL.revokeObjectURL(url);
+    toast("Template downloaded.");
+  });
+});
+
+/* =============================================================
+   RENDER: FAQ
+============================================================= */
+const faqList = document.getElementById("faqList");
+DATA.faq.forEach(f=>{
+  const el = document.createElement("details");
+  el.className = "bg-cream border-4 border-ink rounded-2xl p-5 popsm";
+  el.innerHTML = `
+    <summary class="flex items-center justify-between gap-3">
+      <span class="display font-bold text-lg">${f.q}</span>
+      <span class="display text-2xl">+</span>
+    </summary>
+    <p class="mt-3 text-ink/80">${f.a}</p>
+  `;
+  faqList.appendChild(el);
+});
+
+/* =============================================================
+   MODAL
+============================================================= */
+const modal = document.getElementById("modal");
+function openModal({chip,title,body,cite,actions=[]}){
+  document.getElementById("modalChip").textContent = chip;
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = body;
+  document.getElementById("modalCite").innerHTML = cite ? `<strong>Source:</strong> ${cite}` : "";
+  const actBox = document.getElementById("modalActions");
+  actBox.innerHTML = "";
+  actions.forEach(a=>{
+    const b = document.createElement("button");
+    b.className = `popsm ${a.style||"bg-white"} px-4 py-2 rounded-xl font-bold ring-ink`;
+    b.textContent = a.label;
+    b.addEventListener("click", a.run);
+    actBox.appendChild(b);
+  });
+  modal.classList.remove("hidden");
+}
+function closeModal(){ modal.classList.add("hidden"); }
+document.getElementById("modalClose").addEventListener("click", closeModal);
+modal.addEventListener("click", e=>{ if (e.target===modal) closeModal(); });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape") closeModal(); });
+
+/* =============================================================
+   ACTION-NOW BUTTONS
+============================================================= */
+const NOW = {
+  learn:{ chip:"Action", title:"What can I do now?", body:`
+    <ol class="list-decimal pl-5 space-y-2">
+      <li>Memorize this line: <em>Public office is a public trust.</em> Cite it confidently.</li>
+      <li>Find out who your SK Chair, Members, Secretary, and Treasurer are.</li>
+      <li>Ask when the next KK assembly is — and show up.</li>
+    </ol>` },
+  laws:{ chip:"Action", title:"What can I do now?", body:`
+    <ol class="list-decimal pl-5 space-y-2">
+      <li>Bookmark RA 10742 (SK Reform Act). It's your primary reference.</li>
+      <li>If you spot procurement red flags, look up RA 12009 (NGPA).</li>
+      <li>For corruption suspicions: RA 3019 + the Ombudsman path.</li>
+    </ol>` }
+};
+document.querySelectorAll(".action-now").forEach(b=>{
+  b.addEventListener("click", ()=> openModal({...NOW[b.dataset.action], actions:[{label:"Got it", style:"bg-ink text-sun", run:closeModal}]}));
+});
+
+/* =============================================================
+   MOBILE NAV / SHARE / RESET / TOAST
+============================================================= */
+document.getElementById("menuBtn").addEventListener("click", ()=>{
+  document.getElementById("mobileNav").classList.toggle("hidden");
+});
+document.getElementById("resetProgress").addEventListener("click", ()=>{
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+});
+document.getElementById("shareBtn").addEventListener("click", async ()=>{
+  try { await navigator.clipboard.writeText(location.href); toast("Link copied. Share it with your KK."); }
+  catch(e){ toast("Copy failed."); }
+});
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=> t.classList.add("hidden"), 2200);
+}
+
+/* init */
+updateProgress();
+</script>
+</body>
+</html>
